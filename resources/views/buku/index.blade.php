@@ -7,14 +7,8 @@
 </head>
 <body>
     <h1>Tampilan buku</h1>
-<!-- Form search -->
-<form action="{{ route('buku.index') }}" method="GET">
-    <div class="input-group mb-3">
-        <input type="text" class="form-control" name="search" value="{{ $search_query }}" placeholder="Cari buku" aria-label="Cari buku">
-        <button class="btn btn-outline-secondary" type="submit" id="button-addon2">Cari</button>
-    </div>
-</form>
 
+<a href="{{  route('buku.create') }}" class="btn btn-primary">Tambah Buku</a>
 <table class="table table-striped">
     <thead>
         <tr>
@@ -44,8 +38,14 @@
                 <td>{{ \Carbon\Carbon::parse($buku->tgl_terbit)->format('d/m/Y') }}</td>
                 <td>
                     {{-- tombol aksi --}}
-                    <a href="#" class="btn btn-warning btn-sm">Edit</a>
-                    <a href="#" class="btn btn-danger btn-sm">Hapus</a>
+                    <!-- update -->
+                    <a href="{{ route('buku.edit', $buku->id) }}" class="btn btn-primary">Edit</a>
+                    <!-- Hapus -->
+                    <form action="{{ route('buku.destroy', $buku->id) }}" method="POST">
+                        @csrf
+                        @method('DELETE')
+                        <button onclick="return confirm('Yakin mau dihapus?')" type="submit" class="btn btn-danger">Hapus</button>
+                    </form>
                 </td>
             </tr>
         @empty

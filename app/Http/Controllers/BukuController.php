@@ -10,92 +10,29 @@ class BukuController extends Controller
     /**
      * Display a listing of the resource.
      */
-    // public function index(){
-    //     //
-    //     // $data_buku = Buku::all()->sortBy('id');
-    //     // $data_buku = Buku::all()->take(5)->get();
-    //     $data_buku = Buku::orderByDesc('tgl_terbit')->take(5)->get();
-        
-        
-    //     return view('buku.index', compact('data_buku'));
-    // }
+    public function index(){
+        //
+        $data_buku = Buku::all()->sortBy('id');
 
-
-// public function index(Request $request)
-// {
-//     // Mengambil semua nama penulis unik untuk dropdown
-//     $authors = Buku::distinct()->pluck('penulis');
-
-//     // Query dasar
-//     $query = Buku::query();
-
-//     // Jika ada penulis yang dipilih dari dropdown
-//     if ($request->has('penulis') && $request->penulis != '') {
-//         $query->where('penulis', $request->penulis);
-//     }
-
-//     $data_buku = $query->get();
-
-//     return view('buku.index', [
-//         'data_buku' => $data_buku,
-//         'authors' => $authors,
-//         'selected_author' => $request->penulis
-//     ]);
-// }
-
-    // public function index() 
-    // {
-    //     $data_buku = Buku::all();
-
-    //     // Menghitung statistik
-    //     $total_buku = Buku::count();
-    //     $total_harga = Buku::sum('harga');
-    //     $harga_tertinggi = Buku::max('harga');
-    //     $harga_terendah = Buku::min('harga');
-
-    //     return view('buku.index', compact(
-    //         'data_buku', 
-    //         'total_buku', 
-    //         'total_harga', 
-    //         'harga_tertinggi', 
-    //         'harga_terendah'
-    //     ));
-    // }
-
-public function index(Request $request)
-{
-    $search_query = $request->input('search');
-    
-    $query = Buku::query();
-
-    if ($search_query) {
-        $query->where('judul', 'like', '%' . $search_query . '%');
+        return view('buku.index', compact('data_buku'));
     }
 
-    $data_buku = $query->get();
-
-    return view('buku.index', [
-        'data_buku' => $data_buku,
-        'search_query' => $search_query
-    ]);
-}
-
-
-    
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('buku.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         //
+        $buku = new Buku();
+        $buku->judul = $request->judul;
+        $buku->penulis = $request->penulis;
+        $buku->harga = $request->harga;
+        $buku->tgl_terbit = $request->tgl_terbit;
+        $buku->save();
+
+        return redirect('/buku');
     }
 
     /**
@@ -111,15 +48,32 @@ public function index(Request $request)
      */
     public function edit(string $id)
     {
-        //
+        $buku = Buku::find($id);
+        return view('buku.edit', compact('buku'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        //
+
+        $buku = Buku::findOrFail($id);
+        $validated = $request->validate([
+            'judul' => 'required|string|max:255',
+            'penulis' => 'required|string|max:255',
+            'harga' => 'required|integer',
+            'tgl_terbit' => 'required|date',
+        ]);
+
+        $buku->judul = $validated['judul'];
+        $buku->penulis = $validated['penulis'];
+        $buku->harga = $validated['harga'];
+        $buku->tgl_terbit = $validated['tgl_terbit'];
+        $buku->save();
+
+        if (array_key_exists('failed', $validated) && $validated['failed']()) {
+            return redirect('/buku/edit/'.$id)->withErrors($validated)->withInput();
+        }
+
+        return redirect('/buku')->with('success', 'Book Updated Successfully');
     }
 
     /**
@@ -128,5 +82,8 @@ public function index(Request $request)
     public function destroy(string $id)
     {
         //
+        $buku = Buku::find($id);
+        $buku->delete();
+        return redirect('/buku');
     }
 }
